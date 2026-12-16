@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Cartographer's Atlas — Spot the Difference</title>
+<style>
+  :root{
+    --ink:#2b2118; --parchment:#f3e5c3; --parchment2:#e8d3a2; --brass:#b07d2b;
+    --brass-dark:#7c5416; --teal:#14555a; --teal-deep:#0c353a; --rust:#b3402a;
+    --panel:#fff8e6; --shadow:0 18px 50px rgba(20,12,4,.45);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:Georgia,'Iowan Old Style','Times New Roman',serif;color:var(--ink);
+    background:
+      radial-gradient(1200px 700px at 20% -10%, #2e6b70 0%, transparent 60%),
+      radial-gradient(1000px 800px at 110% 110%, #8a5a1e 0%, transparent 55%),
+      linear-gradient(160deg,#0c353a,#123f3a 55%,#1d2b1a);
+    min-height:100vh;padding:18px 14px 28px;
+  }
+  .wrap{max-width:1360px;margin:0 auto}
+  header.masthead{
+    display:flex;flex-wrap:wrap;align-items:center;gap:14px;justify-content:space-between;
+    background:linear-gradient(180deg,var(--parchment),var(--parchment2));
+    border:3px double var(--brass-dark);border-radius:14px;box-shadow:var(--shadow);
+    padding:12px 20px;margin-bottom:14px;
+  }
+  .brand{display:flex;align-items:center;gap:14px;min-width:280px}
+  .compass{width:54px;height:54px;flex:0 0 auto}
+  h1{font-size:30px;margin:0;letter-spacing:.5px}
+  .tagline{font-style:italic;color:#5d4a26;margin-top:2px;font-size:15px}
+  .hud{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .chip{
+    background:var(--panel);border:2px solid var(--brass);border-radius:999px;
+    padding:6px 14px;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .chip b{color:var(--teal-deep)}
+  .chip.warn b{color:var(--rust)}
+  button{
+    font-family:inherit;font-size:16px;cursor:pointer;border-radius:10px;
+    border:2px solid var(--brass-dark);padding:8px 16px;
+    background:linear-gradient(180deg,#f8ecd0,#ecd9a8);color:var(--ink);
+    box-shadow:0 2px 0 var(--brass-dark);
+  }
+  button:hover{filter:brightness(1.05)}
+  button:active{transform:translateY(1px);box-shadow:0 1px 0 var(--brass-dark)}
+  button.primary{background:linear-gradient(180deg,#1b6b71,#0f4a4f);color:#fdf6df;border-color:#083034;box-shadow:0 2px 0 #083034}
+  button:disabled{opacity:.45;cursor:default}
+  .stage{
+    background:linear-gradient(180deg,var(--parchment),#ecdcae);
+    border:3px double var(--brass-dark);border-radius:16px;box-shadow:var(--shadow);
+    padding:16px;position:relative;
+  }
+  .plate-head{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between;margin:2px 4px 10px}
+  .plate-title{font-size:26px;margin:0}
+  .plate-sub{font-style:italic;color:#5d4a26}
+  .remaining{
+    font-size:20px;background:var(--teal);color:#fdf6df;border-radius:999px;padding:6px 18px;
+    border:2px solid var(--teal-deep);white-space:nowrap;
+  }
+  .remaining b{font-size:24px}
+  .panels{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:860px){.panels{grid-template-columns:1fr}}
+  figure.plate{margin:0}
+  .frame{
+    border:6px solid #6d4a17;outline:2px solid var(--brass);border-radius:8px;overflow:hidden;
+    background:#cfe8ef;line-height:0;position:relative;cursor:crosshair;
+  }
+  .frame canvas{width:100%;height:auto;display:block}
+  figcaption{text-align:center;font-style:italic;color:#5d4a26;padding-top:6px;font-size:15px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+  .toolbar .spacer{flex:1}
+  .found-list{margin-top:10px;font-size:15px;color:#4c3a1c;min-height:22px}
+  .found-list .tag{
+    display:inline-block;background:#e4f0e2;border:1px solid #7ba05b;border-radius:999px;
+    padding:2px 10px;margin:2px 4px 2px 0;
+  }
+  .screen{display:none}
+  .screen.active{display:block}
+  .hero{text-align:center;padding:26px 18px 10px}
+  .hero h2{font-size:44px;margin:6px 0 4px}
+  .hero p{max-width:760px;margin:8px auto;font-size:18px;line-height:1.5}
+  .mode-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:20px 0 8px}
+  .mode-card{
+    width:250px;text-align:left;padding:16px;border-radius:14px;
+    background:var(--panel);border:2px solid var(--brass);
+  }
+  .mode-card h3{margin:0 0 6px;font-size:21px;color:var(--teal-deep)}
+  .mode-card p{font-size:15px;margin:0 0 12px;line-height:1.45}
+  .map-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:8px}
+  .map-card{
+    text-align:left;padding:0;overflow:hidden;border-radius:12px;background:var(--panel);
+    border:2px solid var(--brass);
+  }
+  .map-card canvas{width:100%;height:auto;display:block}
+  .map-card .meta{padding:10px 14px 14px}
+  .map-card h3{margin:0 0 2px;font-size:19px}
+  .map-card .stars{color:var(--brass);font-size:19px;letter-spacing:2px}
+  .map-card .diff{font-size:14px;color:#5d4a26;font-style:italic}
+  .overlay{
+    position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(24,16,6,.55);border-radius:16px;z-index:5;padding:18px;
+  }
+  .overlay.active{display:flex}
+  .card{
+    background:linear-gradient(180deg,var(--parchment),var(--parchment2));
+    border:3px double var(--brass-dark);border-radius:16px;box-shadow:var(--shadow);
+    max-width:560px;width:100%;text-align:center;padding:28px 30px;
+  }
+  .card h2{font-size:34px;margin:4px 0}
+  .card .big-stars{font-size:44px;color:var(--brass);letter-spacing:8px;margin:8px 0}
+  .card table{margin:12px auto;border-collapse:collapse;font-size:17px}
+  .card td{padding:3px 14px;text-align:left}
+  .card td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+  .card .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+  .keys{font-size:14px;color:#e9dcbb;text-align:center;margin-top:14px;line-height:1.7}
+  kbd{
+    background:#2b2118;color:#f3e5c3;border-radius:5px;padding:1px 7px;
+    font-family:inherit;font-size:13px;border-bottom:2px solid #000;
+  }
+  .toast{
+    position:absolute;left:50%;top:74px;transform:translateX(-50%);z-index:6;
+    background:var(--teal-deep);color:#fdf6df;border:2px solid var(--brass);
+    border-radius:999px;padding:8px 22px;font-size:18px;opacity:0;pointer-events:none;
+    transition:opacity .25s;
+  }
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="brand">
+      <svg class="compass" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="46" fill="#fff8e6" stroke="#7c5416" stroke-width="4"/>
+        <circle cx="50" cy="50" r="36" fill="none" stroke="#b07d2b" stroke-width="1.5"/>
+        <polygon points="50,8 58,50 50,92 42,50" fill="#b3402a"/>
+        <polygon points="8,50 50,42 92,50 50,58" fill="#14555a"/>
+        <circle cx="50" cy="50" r="6" fill="#b07d2b" stroke="#7c5416" stroke-width="2"/>
+        <text x="50" y="20" text-anchor="middle" font-size="13" fill="#2b2118" font-family="Georgia">N</text>
+      </svg>
+      <div>
+        <h1>The Cartographer's Atlas</h1>
+        <div class="tagline">Nine hand-drawn plates. Every copy hides a few quiet lies.</div>
+      </div>
+    </div>
+    <div class="hud" id="hud">
+      <span class="chip">Score <b id="hud-score">0</b></span>
+      <span class="chip" id="hud-time-chip">Time <b id="hud-time">--:--</b></span>
+      <span class="chip">Combo <b id="hud-combo">x1</b></span>
+      <span class="chip">Hints <b id="hud-hints">3</b></span>
+      <button id="btn-sound" type="button">Sound: on</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="toast" id="toast"></div>
+
+    <section class="screen active" id="screen-title">
+      <div class="hero">
+        <h2>Spot the Difference</h2>
+        <p>Master cartographer <b>Elowen Vane</b> copied each plate of her atlas by hand — and in
+        every copy she changed a handful of details on purpose, to test her apprentices.
+        Study the original beside the copy, click each difference you find, and finish all
+        nine plates to earn your compass seal.</p>
+      </div>
+      <div class="mode-row">
+        <div class="mode-card">
+          <h3>Expedition</h3>
+          <p>The full atlas against the clock. Combos multiply your score, wrong clicks cost
+          time, and three hints ride in your satchel.</p>
+          <button class="primary" id="btn-expedition" type="button">Begin the expedition</button>
+        </div>
+        <div class="mode-card">
+          <h3>Relaxed Survey</h3>
+          <p>No clock, no penalties — just you, two pictures, and all the tea in the world.
+          Hints are unlimited, but stars are gentler.</p>
+          <button id="btn-relaxed" type="button">Survey at leisure</button>
+        </div>
+        <div class="mode-card">
+          <h3>Atlas Map</h3>
+          <p>Jump to any plate you like. Earn up to three stars per plate and watch the
+          atlas fill in as your eye sharpens.</p>
+          <button id="btn-map" type="button">Open the atlas</button>
+        </div>
+      </div>
+      <p style="text-align:center" id="title-progress"></p>
+    </section>
+
+    <section class="screen" id="screen-map">
+      <div class="plate-head">
+        <div>
+          <h2 class="plate-title">The Atlas Map</h2>
+          <div class="plate-sub">Choose a plate. Later plates hide smaller, sneakier changes.</div>
+        </div>
+        <button id="btn-map-back" type="button">Back to title</button>
+      </div>
+      <div class="map-grid" id="map-grid"></div>
+    </section>
+
+    <section class="screen" id="screen-play">
+      <div class="plate-head">
+        <div>
+          <h2 class="plate-title" id="play-title">Plate I</h2>
+          <div class="plate-sub" id="play-sub"></div>
+        </div>
+        <div class="remaining"><b id="remaining-count">7</b> differences remain</div>
+      </div>
+      <div class="panels">
+        <figure class="plate">
+          <div class="frame"><canvas id="canvas-left" width="640" height="480"></canvas></div>
+          <figcaption>The original plate</figcaption>
+        </figure>
+        <figure class="plate">
+          <div class="frame"><canvas id="canvas-right" width="640" height="480"></canvas></div>
+          <figcaption>Elowen's copy — click a difference on either picture</figcaption>
+        </figure>
+      </div>
+      <div class="found-list" id="found-list"></div>
+      <div class="toolbar">
+        <button id="btn-hint" type="button">Hint (H)</button>
+        <button id="btn-lens" type="button">Magnifier: off (Z)</button>
+        <button id="btn-pause" type="button">Pause (P)</button>
+        <span class="spacer"></span>
+        <button id="btn-quit" type="button">Abandon plate</button>
+      </div>
+    </section>
+
+    <div class="overlay" id="overlay">
+      <div class="card" id="overlay-card"></div>
+    </div>
+  </main>
+
+  <p class="keys">
+    Mouse: click a difference on either picture &nbsp;·&nbsp;
+    <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> move the brass ring, <kbd>Enter</kbd> mark it &nbsp;·&nbsp;
+    <kbd>H</kbd> hint &nbsp;·&nbsp; <kbd>Z</kbd> magnifier &nbsp;·&nbsp; <kbd>P</kbd> pause &nbsp;·&nbsp; <kbd>M</kbd> mute
+  </p>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
